@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Classes - TrainerHub</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {}
+      }
+    }
+  </script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <link rel="stylesheet" href="./style/style.css" />
+</head>
+<body class="bg-gray-50 dark:bg-gray-900 text-gray-800 dark:text-gray-200 min-h-screen">
+
+  <div id="sidebar-container"></div>
+  <div id="mobile-header-container"></div>
+
+  <main class="lg:ml-64 flex-1 p-4 md:p-8 lg:pt-0 pt-16">
+
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-8 animate-fade-in">
+      <div>
+        <h1 class="text-2xl md:text-3xl font-bold text-gray-900 dark:text-white">My Classes</h1>
+        <p class="text-gray-500 dark:text-gray-400 mt-1">View and manage all your classes</p>
+      </div>
+      <a href="timetable.html" class="inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-teal-600 hover:bg-teal-700 text-white font-medium rounded-lg transition-colors shadow-sm">
+        <i class="fas fa-plus"></i>
+        Add New Class
+      </a>
+    </div>
+
+    <div class="card p-6 mb-8 animate-fade-in stagger">
+      <div class="flex flex-col md:flex-row gap-4 items-start md:items-center">
+        <div class="relative flex-1 w-full">
+          <i class="fas fa-search absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"></i>
+          <input
+            id="searchClass"
+            type="text"
+            placeholder="Search classes..."
+            class="w-full pl-10 pr-4 py-2.5 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 focus:ring-2 focus:ring-teal-500 focus:border-transparent outline-none transition-all"
+          />
+        </div>
+
+        <div class="flex flex-wrap gap-2">
+          <button data-day="" class="filter-pill active px-4 py-2 rounded-full text-sm font-medium border border-gray-300 dark:border-gray-600 bg-teal-600 text-white transition-all">
+            All
+          </button>
+          <button data-day="Monday" class="filter-pill px-4 py-2 rounded-full text-sm font-medium border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 transition-all">
+            Mon
+          </button>
+          <button data-day="Tuesday" class="filter-pill px-4 py-2 rounded-full text-sm font-medium border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 transition-all">
+            Tue
+          </button>
+          <button data-day="Wednesday" class="filter-pill px-4 py-2 rounded-full text-sm font-medium border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 transition-all">
+            Wed
+          </button>
+          <button data-day="Thursday" class="filter-pill px-4 py-2 rounded-full text-sm font-medium border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 transition-all">
+            Thu
+          </button>
+          <button data-day="Friday" class="filter-pill px-4 py-2 rounded-full text-sm font-medium border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 transition-all">
+            Fri
+          </button>
+          <button data-day="Saturday" class="filter-pill px-4 py-2 rounded-full text-sm font-medium border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 transition-all">
+            Sat
+          </button>
+        </div>
+
+        <div class="relative">
+          <select
+            id="filterStatus"
+            class="appearance-none px-4 py-2.5 pr-10 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 focus:ring-2 focus:ring-teal-500 focus:border-transparent outline-none transition-all cursor-pointer"
+          >
+            <option value="all">All Status</option>
+            <option value="active">Active</option>
+            <option value="upcoming">Upcoming</option>
+            <option value="completed">Completed</option>
+          </select>
+          <i class="fas fa-chevron-down absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none text-xs"></i>
+        </div>
+      </div>
+    </div>
+
+    <div id="classesGrid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+    </div>
+
+    <div id="emptyState" class="hidden text-center py-20 animate-fade-in">
+      <div class="inline-flex items-center justify-center w-20 h-20 rounded-full bg-gray-100 dark:bg-gray-800 mb-6">
+        <i class="fas fa-chalkboard-teacher text-4xl text-gray-400 dark:text-gray-500"></i>
+      </div>
+      <h3 class="text-xl font-semibold text-gray-700 dark:text-gray-300 mb-2">No classes found</h3>
+      <p class="text-gray-500 dark:text-gray-400 mb-6 max-w-sm mx-auto">
+        You don't have any classes matching the current filters. Try adjusting your search or add a new class.
+      </p>
+      <a href="timetable.html" class="inline-flex items-center gap-2 px-5 py-2.5 bg-teal-600 hover:bg-teal-700 text-white font-medium rounded-lg transition-colors shadow-sm">
+        <i class="fas fa-plus"></i>
+        Add New Class
+      </a>
+    </div>
+
+  </main>
+
+  <div id="classDetailsModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 backdrop-blur-sm">
+    <div class="modal-content bg-white dark:bg-gray-800 rounded-2xl shadow-2xl w-full max-w-2xl mx-4 max-h-[90vh] overflow-y-auto animate-fade-in">
+
+      <div class="flex items-center justify-between p-6 border-b border-gray-200 dark:border-gray-700">
+        <div>
+          <h2 id="detailClassName" class="text-2xl font-bold text-gray-900 dark:text-white"></h2>
+        </div>
+        <button onclick="closeClassDetailsModal()" class="w-10 h-10 flex items-center justify-center rounded-lg text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors">
+          <i class="fas fa-times text-lg"></i>
+        </button>
+      </div>
+
+      <div class="p-6 space-y-6">
+
+        <div class="grid grid-cols-2 md:grid-cols-3 gap-4">
+          <div class="p-4 rounded-xl bg-gray-50 dark:bg-gray-700/50">
+            <p class="text-xs text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-1">Batch</p>
+            <p id="detailBatch" class="font-semibold text-gray-900 dark:text-white"></p>
+          </div>
+          <div class="p-4 rounded-xl bg-gray-50 dark:bg-gray-700/50">
+            <p class="text-xs text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-1">Days</p>
+            <p id="detailDays" class="font-semibold text-gray-900 dark:text-white"></p>
+          </div>
+          <div class="p-4 rounded-xl bg-gray-50 dark:bg-gray-700/50">
+            <p class="text-xs text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-1">Time</p>
+            <p id="detailTime" class="font-semibold text-gray-900 dark:text-white"></p>
+          </div>
+          <div class="p-4 rounded-xl bg-gray-50 dark:bg-gray-700/50">
+            <p class="text-xs text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-1">Room</p>
+            <p id="detailRoom" class="font-semibold text-gray-900 dark:text-white"></p>
+          </div>
+          <div class="p-4 rounded-xl bg-gray-50 dark:bg-gray-700/50">
+            <p class="text-xs text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-1">Capacity / Enrolled</p>
+            <p class="font-semibold text-gray-900 dark:text-white">
+              <span id="detailEnrolled" class="text-teal-600 dark:text-teal-400">0</span>
+              <span class="text-gray-400"> / </span>
+              <span id="detailCapacity">0</span>
+            </p>
+          </div>
+          <div class="p-4 rounded-xl bg-gray-50 dark:bg-gray-700/50">
+            <p class="text-xs text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-1">Trainer</p>
+            <p id="detailTrainer" class="font-semibold text-gray-900 dark:text-white"></p>
+          </div>
+        </div>
+
+        <div>
+          <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-3">
+            <i class="fas fa-users mr-2 text-teal-500"></i>Enrolled Students
+          </h3>
+          <div id="detailStudents" class="space-y-2">
+          </div>
+        </div>
+
+        <div>
+          <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-3">
+            <i class="fas fa-chart-bar mr-2 text-green-500"></i>Attendance Summary
+          </h3>
+          <div id="detailAttendance" class="grid grid-cols-2 md:grid-cols-4 gap-3">
+          </div>
+        </div>
+
+      </div>
+
+      <div class="flex items-center justify-end gap-3 p-6 border-t border-gray-200 dark:border-gray-700">
+        <button onclick="editClassFromDetails()" class="px-5 py-2.5 bg-teal-600 hover:bg-teal-700 text-white font-medium rounded-lg transition-colors shadow-sm">
+          <i class="fas fa-edit mr-2"></i>Edit
+        </button>
+        <button onclick="deleteClassFromDetails()" class="px-5 py-2.5 bg-red-600 hover:bg-red-700 text-white font-medium rounded-lg transition-colors shadow-sm">
+          <i class="fas fa-trash mr-2"></i>Delete
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+  <script src="./javascript/data.js"></script>
+  <script src="./javascript/authentication.js"></script>
+  <script src="./javascript/components.js"></script>
+  <script src="./javascript/theme.js"></script>
+  <script src="./javascript/classes.js"></script>
+
+</body>
+</html>

@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Attendance - TrainerHub</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+        }
+    </script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="./style/style.css">
+</head>
+<body class="bg-gray-100 dark:bg-gray-900 min-h-screen transition-colors duration-300">
+
+    <div id="sidebar-container"></div>
+    <div id="mobile-header-container"></div>
+
+    <div class="lg:ml-64 flex-1 p-4 md:p-8 lg:pt-0 pt-16">
+
+        <!-- Class Selection View -->
+        <div id="classSelectionView">
+            <div class="mb-8 animate-fade-in">
+                <h1 class="text-2xl md:text-3xl font-bold text-gray-800 dark:text-white">Mark Attendance</h1>
+                <p class="text-gray-500 dark:text-gray-400 mt-1">Select a class to mark attendance</p>
+            </div>
+
+            <div id="attendanceClasses" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- Class cards populated by JS -->
+            </div>
+
+            <div id="noClassState" class="hidden">
+                <div class="card bg-white dark:bg-gray-800 rounded-2xl shadow-lg p-12 text-center">
+                    <div class="w-20 h-20 bg-teal-100 dark:bg-teal-900/30 rounded-full flex items-center justify-center mx-auto mb-6">
+                        <i class="fas fa-calendar-check text-3xl text-teal-500 dark:text-teal-400"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold text-gray-800 dark:text-white mb-2">No Classes Available</h3>
+                    <p class="text-gray-500 dark:text-gray-400 mb-6">Create a class to start marking attendance.</p>
+                    <a href="timetable.html" class="inline-flex items-center gap-2 bg-teal-600 hover:bg-teal-700 text-white font-medium px-6 py-3 rounded-lg transition-colors duration-200">
+                        <i class="fas fa-plus"></i> Create Class
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Attendance Marking View -->
+        <div id="attendanceView" class="hidden">
+            <div class="mb-8 animate-fade-in">
+                <button onclick="backToClassSelection()" class="inline-flex items-center gap-2 text-teal-600 dark:text-teal-400 hover:text-teal-700 dark:hover:text-teal-300 font-medium mb-4 transition-colors duration-200">
+                    <i class="fas fa-arrow-left"></i> Back to Classes
+                </button>
+
+                    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                    <div>
+                        <h1 class="text-2xl md:text-3xl font-bold text-gray-800 dark:text-white" id="selectedClassInfo">Class Info</h1>
+                        <p class="text-gray-500 dark:text-gray-400 mt-1" id="selectedDate">--</p>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-3">
+                        <button id="toggleToHistory" onclick="showHistoryView()" class="inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-gray-300 dark:border-gray-600 text-gray-600 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors duration-200 font-medium text-sm">
+                            <i class="fas fa-history"></i> History
+                        </button>
+                        <div class="flex items-center gap-2">
+                            <label class="text-sm font-medium text-gray-600 dark:text-gray-400 hidden sm:inline">Select Date:</label>
+                            <input type="date" id="attendanceDate" class="bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 rounded-lg px-3 py-2 text-gray-800 dark:text-white focus:ring-2 focus:ring-teal-500 focus:border-teal-500 outline-none transition-all duration-200">
+                        </div>
+                        <button onclick="saveAttendance()" class="inline-flex items-center gap-2 bg-green-600 hover:bg-green-700 text-white font-medium px-4 sm:px-5 py-2 rounded-lg transition-colors duration-200 shadow-md hover:shadow-lg text-sm">
+                            <i class="fas fa-save"></i> Save
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Attendance Summary -->
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4 mb-8 animate-fade-in">
+                <div class="card bg-white dark:bg-gray-800 rounded-xl shadow-md p-3 sm:p-5 border-l-4 border-green-500">
+                    <div class="flex items-center gap-2 sm:gap-3">
+                        <div class="w-10 h-10 sm:w-12 sm:h-12 bg-green-100 dark:bg-green-900/30 rounded-lg flex items-center justify-center flex-shrink-0">
+                            <i class="fas fa-check-circle text-green-500 dark:text-green-400 text-base sm:text-xl"></i>
+                        </div>
+                        <div>
+                            <p class="text-xs sm:text-sm text-gray-500 dark:text-gray-400">Present</p>
+                            <p class="text-xl sm:text-2xl font-bold text-green-600 dark:text-green-400" id="countPresent">0</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card bg-white dark:bg-gray-800 rounded-xl shadow-md p-3 sm:p-5 border-l-4 border-red-500">
+                    <div class="flex items-center gap-2 sm:gap-3">
+                        <div class="w-10 h-10 sm:w-12 sm:h-12 bg-red-100 dark:bg-red-900/30 rounded-lg flex items-center justify-center flex-shrink-0">
+                            <i class="fas fa-times-circle text-red-500 dark:text-red-400 text-base sm:text-xl"></i>
+                        </div>
+                        <div>
+                            <p class="text-xs sm:text-sm text-gray-500 dark:text-gray-400">Absent</p>
+                            <p class="text-xl sm:text-2xl font-bold text-red-600 dark:text-red-400" id="countAbsent">0</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card bg-white dark:bg-gray-800 rounded-xl shadow-md p-3 sm:p-5 border-l-4 border-orange-500">
+                    <div class="flex items-center gap-2 sm:gap-3">
+                        <div class="w-10 h-10 sm:w-12 sm:h-12 bg-orange-100 dark:bg-orange-900/30 rounded-lg flex items-center justify-center flex-shrink-0">
+                            <i class="fas fa-minus-circle text-orange-500 dark:text-orange-400 text-base sm:text-xl"></i>
+                        </div>
+                        <div>
+                            <p class="text-xs sm:text-sm text-gray-500 dark:text-gray-400">Leave</p>
+                            <p class="text-xl sm:text-2xl font-bold text-orange-600 dark:text-orange-400" id="countLeave">0</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card bg-white dark:bg-gray-800 rounded-xl shadow-md p-3 sm:p-5 border-l-4 border-teal-500">
+                    <div class="flex items-center gap-2 sm:gap-3">
+                        <div class="w-10 h-10 sm:w-12 sm:h-12 bg-teal-100 dark:bg-teal-900/30 rounded-lg flex items-center justify-center flex-shrink-0">
+                            <i class="fas fa-chart-pie text-teal-500 dark:text-teal-400 text-base sm:text-xl"></i>
+                        </div>
+                        <div>
+                            <p class="text-xs sm:text-sm text-gray-500 dark:text-gray-400">Rate</p>
+                            <p class="text-xl sm:text-2xl font-bold text-teal-600 dark:text-teal-400" id="attendancePercentage">0%</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Student Roster -->
+            <div class="card bg-white dark:bg-gray-800 rounded-2xl shadow-lg overflow-hidden animate-fade-in">
+                <div class="p-4 sm:p-6 border-b border-gray-200 dark:border-gray-700">
+                    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                        <h2 class="text-lg sm:text-xl font-semibold text-gray-800 dark:text-white">
+                            <i class="fas fa-users mr-2 text-teal-500"></i>Student Roster
+                        </h2>
+                        <div class="flex flex-wrap items-center gap-3">
+                            <button onclick="markAll('P')" class="inline-flex items-center gap-2 bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400 hover:bg-green-200 dark:hover:bg-green-900/50 font-medium px-3 sm:px-4 py-2 rounded-lg transition-colors duration-200 text-xs sm:text-sm">
+                                <i class="fas fa-check-double"></i> All Present
+                            </button>
+                            <button onclick="markAll('A')" class="inline-flex items-center gap-2 bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-400 hover:bg-red-200 dark:hover:bg-red-900/50 font-medium px-3 sm:px-4 py-2 rounded-lg transition-colors duration-200 text-xs sm:text-sm">
+                                <i class="fas fa-times"></i> All Absent
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <div id="studentRoster" class="divide-y divide-gray-100 dark:divide-gray-700">
+                        <!-- Student attendance rows populated by JS -->
+                    </div>
+
+                    <div id="noStudentsState" class="hidden p-12 text-center">
+                        <div class="w-16 h-16 bg-gray-100 dark:bg-gray-700 rounded-full flex items-center justify-center mx-auto mb-4">
+                            <i class="fas fa-user-slash text-2xl text-gray-400 dark:text-gray-500"></i>
+                        </div>
+                        <h3 class="text-lg font-semibold text-gray-800 dark:text-white mb-1">No Students Found</h3>
+                        <p class="text-gray-500 dark:text-gray-400">Add students to this class to mark attendance.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Attendance History View -->
+        <div id="historyView" class="hidden">
+            <div class="mb-8 animate-fade-in">
+                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                    <div>
+                        <button onclick="showMarkView()" class="inline-flex items-center gap-2 text-teal-600 dark:text-teal-400 hover:text-teal-700 dark:hover:text-teal-300 font-medium mb-4 transition-colors duration-200">
+                            <i class="fas fa-arrow-left"></i> Back to Marking
+                        </button>
+                        <h1 class="text-2xl md:text-3xl font-bold text-gray-800 dark:text-white">
+                            <i class="fas fa-history mr-2 text-emerald-500"></i>Attendance History
+                        </h1>
+                    </div>
+                    <button onclick="showMarkView()" class="inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-gray-300 dark:border-gray-600 text-gray-600 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors duration-200 font-medium text-sm">
+                        <i class="fas fa-edit"></i> Mark Attendance
+                    </button>
+                </div>
+            </div>
+
+            <!-- History Filters -->
+            <div class="card bg-white dark:bg-gray-800 rounded-2xl shadow-lg p-4 sm:p-6 mb-8 animate-fade-in">
+                <div class="flex flex-col sm:flex-row sm:items-end gap-4">
+                    <div class="flex-1">
+                        <label class="block text-sm font-medium text-gray-600 dark:text-gray-400 mb-1">Start Date</label>
+                        <input type="date" id="historyStartDate" class="w-full bg-gray-50 dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-lg px-3 py-2 text-gray-800 dark:text-white focus:ring-2 focus:ring-teal-500 focus:border-teal-500 outline-none transition-all duration-200">
+                    </div>
+                    <div class="flex-1">
+                        <label class="block text-sm font-medium text-gray-600 dark:text-gray-400 mb-1">End Date</label>
+                        <input type="date" id="historyEndDate" class="w-full bg-gray-50 dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-lg px-3 py-2 text-gray-800 dark:text-white focus:ring-2 focus:ring-teal-500 focus:border-teal-500 outline-none transition-all duration-200">
+                    </div>
+                    <button onclick="loadAttendanceHistory()" class="inline-flex items-center gap-2 bg-teal-600 hover:bg-teal-700 text-white font-medium px-6 py-2 rounded-lg transition-colors duration-200 shadow-md hover:shadow-lg whitespace-nowrap">
+                        <i class="fas fa-filter"></i> Filter
+                    </button>
+                </div>
+            </div>
+
+            <!-- History Table -->
+            <div class="card bg-white dark:bg-gray-800 rounded-2xl shadow-lg overflow-hidden animate-fade-in">
+                <div class="overflow-x-auto">
+                    <table class="data-table w-full">
+                        <thead class="bg-gray-50 dark:bg-gray-700/50">
+                            <tr>
+                                <th class="px-4 sm:px-6 py-3 sm:py-4 text-left text-xs sm:text-sm font-semibold text-gray-600 dark:text-gray-300">Date</th>
+                                <th class="px-4 sm:px-6 py-3 sm:py-4 text-center text-xs sm:text-sm font-semibold text-gray-600 dark:text-gray-300">Present</th>
+                                <th class="px-4 sm:px-6 py-3 sm:py-4 text-center text-xs sm:text-sm font-semibold text-gray-600 dark:text-gray-300 hidden sm:table-cell">Absent</th>
+                                <th class="px-4 sm:px-6 py-3 sm:py-4 text-center text-xs sm:text-sm font-semibold text-gray-600 dark:text-gray-300 hidden sm:table-cell">Leave</th>
+                                <th class="px-4 sm:px-6 py-3 sm:py-4 text-center text-xs sm:text-sm font-semibold text-gray-600 dark:text-gray-300">Rate</th>
+                                <th class="px-4 sm:px-6 py-3 sm:py-4 text-center text-xs sm:text-sm font-semibold text-gray-600 dark:text-gray-300">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="historyTableBody" class="divide-y divide-gray-100 dark:divide-gray-700">
+                            <!-- History rows populated by JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script src="./javascript/data.js"></script>
+    <script src="./javascript/authentication.js"></script>
+    <script src="./javascript/components.js"></script>
+    <script src="./javascript/theme.js"></script>
+    <script src="./javascript/attendance.js"></script>
+</body>
+</html>

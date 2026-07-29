@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Students - TrainerHub</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class'
+        }
+    </script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="./style/style.css">
+</head>
+<body class="bg-gray-100 dark:bg-gray-900 min-h-screen">
+    <div id="sidebar-container"></div>
+    <div id="mobile-header-container"></div>
+
+    <div class="lg:ml-64 flex-1 p-4 md:p-8 lg:pt-0 pt-16 animate-fade-in">
+        <!-- Page Header -->
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-8">
+            <div>
+                <h1 class="text-2xl md:text-3xl font-bold text-gray-800 dark:text-white">Student Management</h1>
+                <p class="text-gray-500 dark:text-gray-400 mt-1">Manage enrolled students</p>
+            </div>
+            <button onclick="openRegisterModal()" class="bg-green-600 hover:bg-green-700 text-white px-6 py-3 rounded-lg font-semibold flex items-center justify-center gap-2 transition-colors">
+                <i class="fas fa-user-plus"></i> Register Student
+            </button>
+        </div>
+
+        <!-- Search & Filter Bar -->
+            <div class="card bg-white dark:bg-gray-800 rounded-xl shadow-md p-4 md:p-6 mb-6">
+            <div class="flex flex-col md:flex-row gap-4">
+                <div class="flex-1 relative">
+                    <i class="fas fa-search absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"></i>
+                    <input type="text" id="searchStudent" placeholder="Search by name or ID..." class="w-full pl-10 pr-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg bg-gray-50 dark:bg-gray-700 text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-green-500">
+                </div>
+                <div class="relative">
+                    <select id="filterClass" class="appearance-none w-full md:w-48 pl-4 pr-10 py-3 border border-gray-300 dark:border-gray-600 rounded-lg bg-gray-50 dark:bg-gray-700 text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-green-500">
+                        <option value="">All Classes</option>
+                    </select>
+                    <i class="fas fa-chevron-down absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none"></i>
+                </div>
+                <div class="relative">
+                    <select id="filterStatus" class="appearance-none w-full md:w-48 pl-4 pr-10 py-3 border border-gray-300 dark:border-gray-600 rounded-lg bg-gray-50 dark:bg-gray-700 text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-green-500">
+                        <option value="">All</option>
+                        <option value="active">Active</option>
+                        <option value="inactive">Inactive</option>
+                    </select>
+                    <i class="fas fa-chevron-down absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none"></i>
+                </div>
+            </div>
+        </div>
+
+        <!-- Students Table -->
+        <div class="card bg-white dark:bg-gray-800 rounded-xl shadow-md overflow-hidden mb-6">
+            <div class="overflow-x-auto">
+                <table class="data-table w-full">
+                    <thead class="bg-gray-50 dark:bg-gray-700">
+                        <tr>
+                            <th class="px-4 sm:px-6 py-3 sm:py-4 text-left text-xs font-semibold text-gray-500 dark:text-gray-300 uppercase tracking-wider">ID</th>
+                            <th class="px-4 sm:px-6 py-3 sm:py-4 text-left text-xs font-semibold text-gray-500 dark:text-gray-300 uppercase tracking-wider">Name</th>
+                            <th class="px-4 sm:px-6 py-3 sm:py-4 text-left text-xs font-semibold text-gray-500 dark:text-gray-300 uppercase tracking-wider hidden sm:table-cell">Contact</th>
+                            <th class="px-4 sm:px-6 py-3 sm:py-4 text-left text-xs font-semibold text-gray-500 dark:text-gray-300 uppercase tracking-wider hidden md:table-cell">Class</th>
+                            <th class="px-4 sm:px-6 py-3 sm:py-4 text-left text-xs font-semibold text-gray-500 dark:text-gray-300 uppercase tracking-wider">Status</th>
+                            <th class="px-4 sm:px-6 py-3 sm:py-4 text-left text-xs font-semibold text-gray-500 dark:text-gray-300 uppercase tracking-wider">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="studentsTable" class="divide-y divide-gray-200 dark:divide-gray-700">
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Empty State -->
+            <div id="emptyState" class="hidden py-16 text-center">
+                <i class="fas fa-user-graduate text-6xl text-gray-300 dark:text-gray-600 mb-4"></i>
+                <h3 class="text-xl font-semibold text-gray-500 dark:text-gray-400 mb-2">No students found</h3>
+                <p class="text-gray-400 dark:text-gray-500 mb-6">Register your first student to get started</p>
+                <button onclick="openRegisterModal()" class="bg-green-600 hover:bg-green-700 text-white px-6 py-3 rounded-lg font-semibold inline-flex items-center gap-2 transition-colors">
+                    <i class="fas fa-user-plus"></i> Register Student
+                </button>
+            </div>
+        </div>
+
+        <!-- Pagination -->
+        <div id="paginationContainer" class="flex items-center justify-center gap-2 mt-6">
+        </div>
+    </div>
+
+    <!-- Register / Edit Student Modal -->
+    <div id="studentModal" class="fixed inset-0 z-50 hidden">
+        <div class="absolute inset-0 bg-black/50 backdrop-blur-sm" onclick="closeStudentModal()"></div>
+        <div class="flex items-center justify-center min-h-screen p-4">
+            <div class="modal-content relative bg-white dark:bg-gray-800 rounded-2xl shadow-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto p-6 animate-fade-in">
+            <h2 id="modalTitle" class="text-2xl font-bold text-gray-800 dark:text-white mb-6">Register Student</h2>
+            <form id="studentForm">
+                <input type="hidden" id="studentId">
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Registration Number</label>
+                        <input type="text" id="regNumber" required class="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg bg-gray-50 dark:bg-gray-700 text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-green-500">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Full Name</label>
+                        <input type="text" id="fullName" required class="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg bg-gray-50 dark:bg-gray-700 text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-green-500">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Email</label>
+                        <input type="email" id="email" required class="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg bg-gray-50 dark:bg-gray-700 text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-green-500">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Phone</label>
+                        <input type="tel" id="phone" required class="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg bg-gray-50 dark:bg-gray-700 text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-green-500">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Gender</label>
+                        <select id="gender" required class="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg bg-gray-50 dark:bg-gray-700 text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-green-500">
+                            <option value="">Select Gender</option>
+                            <option value="Male">Male</option>
+                            <option value="Female">Female</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Enrolled Class</label>
+                        <select id="enrolledClass" required class="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg bg-gray-50 dark:bg-gray-700 text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-green-500">
+                        </select>
+                    </div>
+                    <div id="duplicateError" class="hidden text-red-500 text-sm bg-red-50 dark:bg-red-900/30 px-4 py-2 rounded-lg">
+                        <i class="fas fa-exclamation-circle mr-1"></i> A student with this registration number or email already exists.
+                    </div>
+                    <div id="classError" class="hidden text-red-500 text-sm bg-red-50 dark:bg-red-900/30 px-4 py-2 rounded-lg">
+                        <i class="fas fa-exclamation-circle mr-1"></i> The selected class has reached its maximum capacity.
+                    </div>
+                </div>
+                <div class="flex justify-end gap-3 mt-8">
+                    <button type="button" onclick="closeStudentModal()" class="px-6 py-3 border border-gray-300 dark:border-gray-600 rounded-lg text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 font-semibold transition-colors">Cancel</button>
+                    <button type="submit" class="px-6 py-3 bg-green-600 hover:bg-green-700 text-white rounded-lg font-semibold transition-colors">Save</button>
+                </div>
+            </form>
+        </div>
+        </div>
+    </div>
+
+    <!-- Student Details Modal -->
+    <div id="detailsModal" class="fixed inset-0 z-50 hidden">
+        <div class="absolute inset-0 bg-black/50 backdrop-blur-sm" onclick="closeDetailsModal()"></div>
+        <div class="flex items-center justify-center min-h-screen p-4">
+            <div class="modal-content relative bg-white dark:bg-gray-800 rounded-2xl shadow-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto p-6 animate-fade-in">
+            <div class="flex items-center justify-between mb-6">
+                <h2 class="text-2xl font-bold text-gray-800 dark:text-white">Student Details</h2>
+                <button onclick="closeDetailsModal()" class="text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 text-2xl">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+
+            <!-- Avatar & Basic Info -->
+            <div class="text-center mb-6">
+                <div id="detailInitial" class="w-20 h-20 rounded-full bg-green-100 dark:bg-green-900/40 flex items-center justify-center mx-auto mb-3">
+                    <span class="text-3xl font-bold text-green-600 dark:text-green-400"></span>
+                </div>
+                <h3 id="detailName" class="text-xl font-bold text-gray-800 dark:text-white"></h3>
+                <p id="detailId" class="text-gray-500 dark:text-gray-400 text-sm mt-1"></p>
+                <span id="detailStatus" class="badge inline-block mt-2 px-3 py-1 rounded-full text-xs font-semibold"></span>
+            </div>
+
+            <!-- Info Grid -->
+            <div class="grid grid-cols-2 gap-4 mb-6">
+                <div class="bg-gray-50 dark:bg-gray-700/50 rounded-lg p-4">
+                    <p class="text-xs text-gray-400 dark:text-gray-500 uppercase tracking-wider mb-1">Email</p>
+                    <p id="detailEmail" class="text-gray-800 dark:text-white font-medium text-sm break-all"></p>
+                </div>
+                <div class="bg-gray-50 dark:bg-gray-700/50 rounded-lg p-4">
+                    <p class="text-xs text-gray-400 dark:text-gray-500 uppercase tracking-wider mb-1">Phone</p>
+                    <p id="detailPhone" class="text-gray-800 dark:text-white font-medium text-sm"></p>
+                </div>
+                <div class="bg-gray-50 dark:bg-gray-700/50 rounded-lg p-4">
+                    <p class="text-xs text-gray-400 dark:text-gray-500 uppercase tracking-wider mb-1">Gender</p>
+                    <p id="detailGender" class="text-gray-800 dark:text-white font-medium text-sm"></p>
+                </div>
+                <div class="bg-gray-50 dark:bg-gray-700/50 rounded-lg p-4">
+                    <p class="text-xs text-gray-400 dark:text-gray-500 uppercase tracking-wider mb-1">Enrolled Class</p>
+                    <p id="detailClass" class="text-gray-800 dark:text-white font-medium text-sm"></p>
+                </div>
+            </div>
+
+            <!-- Attendance Summary -->
+            <div class="bg-gray-50 dark:bg-gray-700/50 rounded-lg p-4 mb-6">
+                <h4 class="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-3">Attendance Summary</h4>
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
+                    <div>
+                        <p id="detailPresent" class="text-2xl font-bold text-green-600 dark:text-green-400">0</p>
+                        <p class="text-xs text-gray-400 dark:text-gray-500">Present</p>
+                    </div>
+                    <div>
+                        <p id="detailAbsent" class="text-2xl font-bold text-red-500 dark:text-red-400">0</p>
+                        <p class="text-xs text-gray-400 dark:text-gray-500">Absent</p>
+                    </div>
+                    <div>
+                        <p id="detailLeave" class="text-2xl font-bold text-yellow-500 dark:text-yellow-400">0</p>
+                        <p class="text-xs text-gray-400 dark:text-gray-500">Leave</p>
+                    </div>
+                    <div>
+                        <p id="detailPercentage" class="text-2xl font-bold text-teal-600 dark:text-teal-400">0%</p>
+                        <p class="text-xs text-gray-400 dark:text-gray-500">Rate</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Footer Actions -->
+            <div class="flex justify-between">
+                <button onclick="softDeleteStudent()" class="px-5 py-3 bg-red-100 dark:bg-red-900/30 text-red-600 dark:text-red-400 hover:bg-red-200 dark:hover:bg-red-900/50 rounded-lg font-semibold transition-colors">
+                    <i class="fas fa-user-slash mr-2"></i> Deactivate
+                </button>
+                <button onclick="editFromDetails()" class="px-5 py-3 bg-teal-600 hover:bg-teal-700 text-white rounded-lg font-semibold transition-colors">
+                    <i class="fas fa-edit mr-2"></i> Edit
+                </button>
+            </div>
+        </div>
+        </div>
+    </div>
+
+    <script src="./javascript/data.js"></script>
+    <script src="./javascript/authentication.js"></script>
+    <script src="./javascript/components.js"></script>
+    <script src="./javascript/theme.js"></script>
+    <script src="./javascript/students.js"></script>
+</body>
+</html>

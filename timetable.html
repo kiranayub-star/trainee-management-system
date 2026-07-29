@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Timetable - TrainerHub</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwindcss.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        primary: { 50: '#f0fdfa', 100: '#ccfbf1', 200: '#99f6e4', 300: '#5eead4', 400: '#2dd4bf', 500: '#0d9488', 600: '#0f766e', 700: '#0d9488', 800: '#042f2e', 900: '#022c22' },
+                    }
+                }
+            }
+        }
+    </script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="./style/style.css">
+</head>
+<body class="bg-gray-50 dark:bg-gray-900 text-gray-900 dark:text-gray-100 min-h-screen transition-colors duration-300">
+
+    <div id="sidebar-container"></div>
+    <div id="mobile-header-container"></div>
+
+    <main class="lg:ml-64 flex-1 p-4 md:p-8 lg:pt-0 pt-16">
+        <div class="animate-fade-in">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-8 gap-4">
+                <div>
+                    <h1 class="text-2xl md:text-3xl font-bold text-gray-900 dark:text-white">Class Timetable</h1>
+                    <p class="mt-1 text-gray-500 dark:text-gray-400">Manage your weekly class schedule</p>
+                </div>
+                <button onclick="openAddClassModal()" class="inline-flex items-center justify-center px-4 py-2 bg-teal-600 hover:bg-teal-700 text-white font-medium rounded-lg transition-colors duration-200 shadow-sm">
+                    <i class="fas fa-plus mr-2"></i> Add New Class
+                </button>
+            </div>
+
+            <!-- Weekly Schedule -->
+            <div class="card bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-4 sm:p-6 mb-8">
+                <h2 class="text-lg sm:text-xl font-semibold text-gray-900 dark:text-white mb-4">
+                    <i class="fas fa-calendar-week mr-2 text-teal-500"></i> Weekly Schedule
+                </h2>
+                <div class="overflow-x-auto">
+                    <table class="timetable-grid" style="min-width: 600px;">
+                        <colgroup>
+                            <col style="width: 14.28%">
+                            <col style="width: 14.28%">
+                            <col style="width: 14.28%">
+                            <col style="width: 14.28%">
+                            <col style="width: 14.28%">
+                            <col style="width: 14.28%">
+                            <col style="width: 14.28%">
+                        </colgroup>
+                        <thead>
+                            <tr class="bg-gray-50 dark:bg-gray-800">
+                                <th class="px-2 py-3 text-xs font-semibold text-gray-700 dark:text-gray-300 border border-gray-200 dark:border-gray-700">Time</th>
+                                <th class="px-2 py-3 text-xs font-semibold text-gray-700 dark:text-gray-300 border border-gray-200 dark:border-gray-700">Mon</th>
+                                <th class="px-2 py-3 text-xs font-semibold text-gray-700 dark:text-gray-300 border border-gray-200 dark:border-gray-700">Tue</th>
+                                <th class="px-2 py-3 text-xs font-semibold text-gray-700 dark:text-gray-300 border border-gray-200 dark:border-gray-700">Wed</th>
+                                <th class="px-2 py-3 text-xs font-semibold text-gray-700 dark:text-gray-300 border border-gray-200 dark:border-gray-700">Thu</th>
+                                <th class="px-2 py-3 text-xs font-semibold text-gray-700 dark:text-gray-300 border border-gray-200 dark:border-gray-700">Fri</th>
+                                <th class="px-2 py-3 text-xs font-semibold text-gray-700 dark:text-gray-300 border border-gray-200 dark:border-gray-700">Sat</th>
+                            </tr>
+                        </thead>
+                        <tbody id="timetableGrid">
+                            <tr>
+                                <td class="px-2 py-2 text-xs text-gray-600 dark:text-gray-400 border border-gray-200 dark:border-gray-700 font-medium">08:00-09:00</td>
+                                <td class="px-2 py-2 border border-gray-200 dark:border-gray-700"></td>
+                                <td class="px-2 py-2 border border-gray-200 dark:border-gray-700"></td>
+                                <td class="px-2 py-2 border border-gray-200 dark:border-gray-700"></td>
+                                <td class="px-2 py-2 border border-gray-200 dark:border-gray-700"></td>
+                                <td class="px-2 py-2 border border-gray-200 dark:border-gray-700"></td>
+                                <td class="px-2 py-2 border border-gray-200 dark:border-gray-700"></td>
+                            </tr>
+                            <tr>
+                                <td class="px-2 py-2 text-xs text-gray-600 dark:text-gray-400 border border-gray-200 dark:border-gray-700 font-medium">09:00-10:00</td>
+                                <td class="px-2 py-2 border border-gray-200 dark:border-gray-700"></td>
+                                <td class="px-2 py-2 border border-gray-200 dark:border-gray-700"></td>
+                                <td class="px-2 py-2 border border-gray-200 dark:border-gray-700"></td>
+                                <td class="px-2 py-2 border border-gray-200 dark:border-gray-700"></td>
+                                <td class="px-2 py-2 border border-gray-200 dark:border-gray-700"></td>
+                                <td class="px-2 py-2 border border-gray-200 dark:border-gray-700"></td>
+                            </tr>
+                            <tr>
+                                <td class="px-2 py-2 text-xs text-gray-600 dark:text-gray-400 border border-gray-200 dark:border-gray-700 font-medium">10:00-11:00</td>
+                                <td class="px-2 py-2 border border-gray-200 dark:border-gray-700"></td>
+                                <td class="px-2 py-2 border border-gray-200 dark:border-gray-700"></td>
+                                <td class="px-2 py-2 border border-gray-200 dark:border-gray-700"></td>
+                                <td class="px-2 py-2 border border-gray-200 dark:border-gray-700"></td>
+                                <td class="px-2 py-2 border border-gray-200 dark:border-gray-700"></td>
+                                <td class="px-2 py-2 border border-gray-200 dark:border-gray-700"></td>
+                            </tr>
+                            <tr>
+                                <td class="px-2 py-2 text-xs text-gray-600 dark:text-gray-400 border border-gray-200 dark:border-gray-700 font-medium">11:00-12:00</td>
+                                <td class="px-2 py-2 border border-gray-200 dark:border-gray-700"></td>
+                                <td class="px-2 py-2 border border-gray-200 dark:border-gray-700"></td>
+                                <td class="px-2 py-2 border border-gray-200 dark:border-gray-700"></td>
+                                <td class="px-2 py-2 border border-gray-200 dark:border-gray-700"></td>
+                                <td class="px-2 py-2 border border-gray-200 dark:border-gray-700"></td>
+                                <td class="px-2 py-2 border border-gray-200 dark:border-gray-700"></td>
+                            </tr>
+                            <tr>
+                                <td class="px-2 py-2 text-xs text-gray-600 dark:text-gray-400 border border-gray-200 dark:border-gray-700 font-medium">12:00-13:00</td>
+                                <td class="px-2 py-2 border border-gray-200 dark:border-gray-700"></td>
+                                <td class="px-2 py-2 border border-gray-200 dark:border-gray-700"></td>
+                                <td class="px-2 py-2 border border-gray-200 dark:border-gray-700"></td>
+                                <td class="px-2 py-2 border border-gray-200 dark:border-gray-700"></td>
+                                <td class="px-2 py-2 border border-gray-200 dark:border-gray-700"></td>
+                                <td class="px-2 py-2 border border-gray-200 dark:border-gray-700"></td>
+                            </tr>
+                            <tr>
+                                <td class="px-2 py-2 text-xs text-gray-600 dark:text-gray-400 border border-gray-200 dark:border-gray-700 font-medium">14:00-15:00</td>
+                                <td class="px-2 py-2 border border-gray-200 dark:border-gray-700"></td>
+                                <td class="px-2 py-2 border border-gray-200 dark:border-gray-700"></td>
+                                <td class="px-2 py-2 border border-gray-200 dark:border-gray-700"></td>
+                                <td class="px-2 py-2 border border-gray-200 dark:border-gray-700"></td>
+                                <td class="px-2 py-2 border border-gray-200 dark:border-gray-700"></td>
+                                <td class="px-2 py-2 border border-gray-200 dark:border-gray-700"></td>
+                            </tr>
+                            <tr>
+                                <td class="px-2 py-2 text-xs text-gray-600 dark:text-gray-400 border border-gray-200 dark:border-gray-700 font-medium">15:00-16:00</td>
+                                <td class="px-2 py-2 border border-gray-200 dark:border-gray-700"></td>
+                                <td class="px-2 py-2 border border-gray-200 dark:border-gray-700"></td>
+                                <td class="px-2 py-2 border border-gray-200 dark:border-gray-700"></td>
+                                <td class="px-2 py-2 border border-gray-200 dark:border-gray-700"></td>
+                                <td class="px-2 py-2 border border-gray-200 dark:border-gray-700"></td>
+                                <td class="px-2 py-2 border border-gray-200 dark:border-gray-700"></td>
+                            </tr>
+                            <tr>
+                                <td class="px-2 py-2 text-xs text-gray-600 dark:text-gray-400 border border-gray-200 dark:border-gray-700 font-medium">16:00-17:00</td>
+                                <td class="px-2 py-2 border border-gray-200 dark:border-gray-700"></td>
+                                <td class="px-2 py-2 border border-gray-200 dark:border-gray-700"></td>
+                                <td class="px-2 py-2 border border-gray-200 dark:border-gray-700"></td>
+                                <td class="px-2 py-2 border border-gray-200 dark:border-gray-700"></td>
+                                <td class="px-2 py-2 border border-gray-200 dark:border-gray-700"></td>
+                                <td class="px-2 py-2 border border-gray-200 dark:border-gray-700"></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- All Classes List -->
+            <div class="card bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-4 sm:p-6">
+                <h2 class="text-lg sm:text-xl font-semibold text-gray-900 dark:text-white mb-4">
+                    <i class="fas fa-list mr-2 text-teal-500"></i> All Classes
+                </h2>
+                <div class="overflow-x-auto">
+                    <table class="data-table w-full">
+                        <thead>
+                            <tr class="bg-gray-50 dark:bg-gray-800">
+                                <th class="px-4 py-3 text-left text-sm font-semibold text-gray-700 dark:text-gray-300">Class Name</th>
+                                <th class="px-4 py-3 text-left text-sm font-semibold text-gray-700 dark:text-gray-300 hidden sm:table-cell">Batch</th>
+                                <th class="px-4 py-3 text-left text-sm font-semibold text-gray-700 dark:text-gray-300 hidden md:table-cell">Days</th>
+                                <th class="px-4 py-3 text-left text-sm font-semibold text-gray-700 dark:text-gray-300">Time</th>
+                                <th class="px-4 py-3 text-left text-sm font-semibold text-gray-700 dark:text-gray-300 hidden lg:table-cell">Room</th>
+                                <th class="px-4 py-3 text-left text-sm font-semibold text-gray-700 dark:text-gray-300 hidden md:table-cell">Capacity</th>
+                                <th class="px-4 py-3 text-left text-sm font-semibold text-gray-700 dark:text-gray-300 hidden md:table-cell">Enrolled</th>
+                                <th class="px-4 py-3 text-left text-sm font-semibold text-gray-700 dark:text-gray-300">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="classList">
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Add/Edit Class Modal -->
+    <div id="addClassModal" class="fixed inset-0 z-50 hidden">
+        <div class="fixed inset-0 bg-black bg-opacity-50 backdrop-blur-sm transition-opacity" onclick="closeAddClassModal()"></div>
+        <div class="flex items-center justify-center min-h-screen p-4">
+            <div class="modal-content relative bg-white dark:bg-gray-800 rounded-xl shadow-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto">
+                <div class="p-4 sm:p-6">
+                    <div class="flex items-center justify-between mb-6">
+                        <h2 id="modalTitle" class="text-xl font-bold text-gray-900 dark:text-white">Add New Class</h2>
+                        <button onclick="closeAddClassModal()" class="text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 transition-colors">
+                            <i class="fas fa-times text-xl"></i>
+                        </button>
+                    </div>
+                    <form id="addClassForm">
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Class Name</label>
+                                <input type="text" id="className" required
+                                    class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 focus:ring-2 focus:ring-teal-500 focus:border-transparent outline-none transition-all"
+                                    placeholder="e.g., Mathematics">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Batch Name</label>
+                                <input type="text" id="batchName" required
+                                    class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 focus:ring-2 focus:ring-teal-500 focus:border-transparent outline-none transition-all"
+                                    placeholder="e.g., Batch A">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Select Days</label>
+                                <div id="dayChips" class="flex flex-wrap gap-2">
+                                    <div class="day-chip px-4 py-2 rounded-full border-2 border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 cursor-pointer hover:border-teal-500 hover:text-teal-600 dark:hover:text-teal-400 transition-all select-none" data-day="Monday" onclick="toggleDay(this)">Mon</div>
+                                    <div class="day-chip px-4 py-2 rounded-full border-2 border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 cursor-pointer hover:border-teal-500 hover:text-teal-600 dark:hover:text-teal-400 transition-all select-none" data-day="Tuesday" onclick="toggleDay(this)">Tue</div>
+                                    <div class="day-chip px-4 py-2 rounded-full border-2 border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 cursor-pointer hover:border-teal-500 hover:text-teal-600 dark:hover:text-teal-400 transition-all select-none" data-day="Wednesday" onclick="toggleDay(this)">Wed</div>
+                                    <div class="day-chip px-4 py-2 rounded-full border-2 border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 cursor-pointer hover:border-teal-500 hover:text-teal-600 dark:hover:text-teal-400 transition-all select-none" data-day="Thursday" onclick="toggleDay(this)">Thu</div>
+                                    <div class="day-chip px-4 py-2 rounded-full border-2 border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 cursor-pointer hover:border-teal-500 hover:text-teal-600 dark:hover:text-teal-400 transition-all select-none" data-day="Friday" onclick="toggleDay(this)">Fri</div>
+                                    <div class="day-chip px-4 py-2 rounded-full border-2 border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 cursor-pointer hover:border-teal-500 hover:text-teal-600 dark:hover:text-teal-400 transition-all select-none" data-day="Saturday" onclick="toggleDay(this)">Sat</div>
+                                </div>
+                                <p id="daysError" class="hidden mt-1 text-sm text-red-500 dark:text-red-400">Please select at least one day.</p>
+                            </div>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Start Time</label>
+                                    <input type="time" id="startTime" required
+                                        class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 focus:ring-2 focus:ring-teal-500 focus:border-transparent outline-none transition-all">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">End Time</label>
+                                    <input type="time" id="endTime" required
+                                        class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 focus:ring-2 focus:ring-teal-500 focus:border-transparent outline-none transition-all">
+                                </div>
+                            </div>
+                            <div id="durationDisplay" class="text-sm text-gray-500 dark:text-gray-400 hidden">
+                                <i class="fas fa-clock mr-1"></i> Duration: <span class="font-medium text-gray-700 dark:text-gray-300"></span>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Room</label>
+                                <input type="text" id="room" required
+                                    class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 focus:ring-2 focus:ring-teal-500 focus:border-transparent outline-none transition-all"
+                                    placeholder="e.g., Room 101">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Capacity</label>
+                                <input type="number" id="capacity" required min="1"
+                                    class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 focus:ring-2 focus:ring-teal-500 focus:border-transparent outline-none transition-all"
+                                    placeholder="e.g., 30">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Trainer</label>
+                                <input type="text" id="trainerName" value="Current Trainer"
+                                    class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 focus:ring-2 focus:ring-teal-500 focus:border-transparent outline-none transition-all">
+                            </div>
+                        </div>
+                        <input type="hidden" id="editClassId">
+                        <div class="flex justify-end gap-3 mt-6 pt-4 border-t border-gray-200 dark:border-gray-700">
+                            <button type="button" onclick="closeAddClassModal()"
+                                class="px-4 py-2 text-gray-700 dark:text-gray-300 bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 rounded-lg font-medium transition-colors">
+                                Cancel
+                            </button>
+                            <button type="submit"
+                                class="px-4 py-2 bg-teal-600 hover:bg-teal-700 text-white rounded-lg font-medium transition-colors shadow-sm">
+                                Save Class
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="./javascript/data.js"></script>
+    <script src="./javascript/authentication.js"></script>
+    <script src="./javascript/components.js"></script>
+    <script src="./javascript/theme.js"></script>
+    <script src="./javascript/timetable.js"></script>
+</body>
+</html>
